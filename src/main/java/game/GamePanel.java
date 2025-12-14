@@ -72,8 +72,13 @@ public class GamePanel extends JPanel implements Runnable {
 		for (Obstacle o: obstacles) {
 			o.update();
 			if (o.collides(player)) {
-				running = false;
+				player.takeDamage(10);
+				o.y = HEIGHT + 100;
 			}
+		}
+
+		if (player.isDead()) {
+			running = false;
 		}
 
 		obstacles.removeIf(o -> o.y > HEIGHT + 50);
@@ -86,6 +91,7 @@ public class GamePanel extends JPanel implements Runnable {
 
 		player.draw(g2);
 		for (Obstacle o: obstacles) {
+			if (o.y + o.size < 0 || o.y - o.size > HEIGHT) continue;
 			o.draw(g2);
 		}
 
