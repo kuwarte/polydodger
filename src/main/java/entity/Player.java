@@ -10,7 +10,7 @@ public class Player {
 	public int screenWidth;
 	public int screenHeight;
 
-	private int speed = 10;
+	private int speed = 5;
 	private int score = 0;
 
 	private int maxHealth = 100;

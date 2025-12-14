@@ -170,7 +170,7 @@ public class GamePanel extends JPanel implements Runnable {
 		for (Obstacle o : obstacles) {
 			// int shade = 100 + (int)(Math.random() * 81); 
 			// g2.setColor(new Color(shade, shade, shade));
-			g2.setColor(Color.GRAY);
+			g2.setColor(Color.RED);
 			g2.fillRect(o.x, o.y, o.width, o.height);
 			g2.setColor(Color.WHITE);
 			g2.drawRect(o.x, o.y, o.width, o.height);
