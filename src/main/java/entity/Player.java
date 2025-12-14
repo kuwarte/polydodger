@@ -64,7 +64,13 @@ public class Player {
 	}
 
 	public void draw(Graphics2D g2, String username) {
-		g2.setColor(Color.GREEN);
+		if (health <= maxHealth /3) {
+			g2.setColor(Color.ORANGE); 
+		} else if (isDead()) {
+			g2.setColor(Color.RED); 
+		} else {
+			g2.setColor(Color.GREEN); 
+		}
 		g2.fillRect(x, y, width, height);
 
 		g2.setColor(Color.WHITE);
@@ -107,7 +113,12 @@ public class Player {
 		g2.fillRect(barX, barY, barWidth, barHeight);
 		
 		int currentWidth = (int) ((health/(double)maxHealth) * barWidth);
-		g2.setColor(new Color(34, 139, 34));
+		if (health <= maxHealth /3) {
+			g2.setColor(Color.ORANGE); 
+		} else {
+			g2.setColor(new Color(34, 139, 34)); 
+		}
+
 		g2.fillRect(barX, barY, currentWidth, barHeight);
 
 		g2.setColor(Color.WHITE);
