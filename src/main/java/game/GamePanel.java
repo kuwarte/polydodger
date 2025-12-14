@@ -11,11 +11,17 @@ import java.util.ArrayList;
 
 public class GamePanel extends JPanel implements Runnable {
 	
+	private enum GameState {
+		RUNNING,
+		GAME_OVER
+	}
+
+	private GameState gameState = GameState.RUNNING;
+
 	public static final int WIDTH = 800;
-	public static final int HEIGHT = 600;
+	public static final int HEIGHT = 800;
 
 	private Thread gameThread;
-	private boolean running = false;
 
 	private Player player;
 	private ArrayList<Obstacle> obstacles;
@@ -35,7 +41,6 @@ public class GamePanel extends JPanel implements Runnable {
 	}
 
 	public void startGame() {
-		running = true; 
 		gameThread = new Thread(this);
 		gameThread.start();
 	}
@@ -48,15 +53,18 @@ public class GamePanel extends JPanel implements Runnable {
 		double delta = 0;
 		long lastTime = System.nanoTime();
 
-		while (running) {
+		while (true) {
 			long now = System.nanoTime();
 			delta += (now - lastTime) / drawingInterval;
 			lastTime = now;
 
 			if (delta >= 1) {
-				update();
+				if (gameState == GameState.RUNNING) {
+					update();
+				}	
 				repaint();
 				delta--;
+
 			}
 
 		}
@@ -65,23 +73,69 @@ public class GamePanel extends JPanel implements Runnable {
 	private void update() {
 		player.update(input);
 
-		if (Math.random() < .02) {
-			obstacles.add(new Obstacle(WIDTH));
+		if (Math.random() < .09) {
+			double r = Math.random();
+
+			if (r < 0.33) {
+				obstacles.add(new Obstacle(WIDTH, HEIGHT, Obstacle.Direction.DOWN));
+			} else if (r < 0.66) {
+				obstacles.add(new Obstacle(WIDTH, HEIGHT, Obstacle.Direction.LEFT));
+			} else {
+				obstacles.add(new Obstacle(WIDTH, HEIGHT, Obstacle.Direction.RIGHT));
+			}	
 		}
 
 		for (Obstacle o: obstacles) {
 			o.update();
-			if (o.collides(player)) {
-				player.takeDamage(10);
-				o.y = HEIGHT + 100;
+			if (!o.wasHit() && o.collides(player)) {
+				player.takeDamage(12);
+				o.markHit();
 			}
 		}
 
 		if (player.isDead()) {
-			running = false;
+			gameState = GameState.GAME_OVER;
+			SwingUtilities.invokeLater(this::handleGameOver);
 		}
 
-		obstacles.removeIf(o -> o.y > HEIGHT + 50);
+		obstacles.removeIf(o -> {
+			if (o.wasHit()) {
+				return true; 
+			}
+
+			if (o.isOffScreen()) {
+				player.addScore();
+				return true;
+			}
+
+			return false;
+		});
+	
+	}
+
+	private void resetGame() {
+		player = new Player(380, 500, WIDTH, HEIGHT);
+		obstacles.clear();
+		gameState = GameState.RUNNING;
+	}
+
+	private void handleGameOver() {
+		int choice = JOptionPane.showOptionDialog(
+			this,
+			"Score: " + player.getScore(),
+			"GAME OVER",
+			JOptionPane.YES_NO_OPTION,
+			JOptionPane.INFORMATION_MESSAGE,
+			null,
+			new String[]{"Try Again", "Exit"},
+			"Try Again"
+		);	
+
+		if (choice == JOptionPane.YES_OPTION) {
+			resetGame();
+		} else {
+			System.exit(0);
+		}
 	}
 
 	@Override
@@ -90,15 +144,24 @@ public class GamePanel extends JPanel implements Runnable {
 		Graphics2D g2 = (Graphics2D) g;
 
 		player.draw(g2);
-		for (Obstacle o: obstacles) {
-			if (o.y + o.size < 0 || o.y - o.size > HEIGHT) continue;
-			o.draw(g2);
-		}
-
-		if (!running) {
+		for (Obstacle o : obstacles) {
+			g2.setColor(Color.RED);
+			g2.fillRect(o.x, o.y, o.width, o.height);
 			g2.setColor(Color.WHITE);
-			g2.drawString("GAME OVER", WIDTH/2 - 40, HEIGHT/2);
-		}
+			g2.drawRect(o.x, o.y, o.width, o.height);
+		}		
+		g2.setColor(Color.WHITE);
+		g2.setFont(new Font("Arial", Font.BOLD, 20));
+		g2.drawString("Score: " + player.getScore(), 10, 25);
+
+		g2.setColor(Color.WHITE);
+	
+		g2.setFont(new Font("Arial", Font.BOLD, 18));
+		g2.drawString(
+			"Health: " + player.getHealth() + " / " + player.getMaxHealth(),
+			10,
+			50
+		);
 	}
 }
 

@@ -11,6 +11,7 @@ public class Player {
 	public int screenHeight;
 
 	private int speed = 5;
+	private int score = 0;
 
 	private int maxHealth = 100;
 	private int health = 100;
@@ -66,6 +67,22 @@ public class Player {
 
 		g2.setColor(Color.WHITE);
 		g2.drawRect(barX, barY, barWidth, barHeight);
+	}
+
+	public int getScore() {
+		return score;
+	}
+
+	public void addScore() {
+		score++;
+	}
+
+	public int getHealth() {
+		return health;
+	}
+
+	public int getMaxHealth() {
+		return maxHealth;
 	}
 
 	public Rectangle getBounds() {

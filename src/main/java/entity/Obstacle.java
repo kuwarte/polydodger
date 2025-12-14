@@ -4,44 +4,85 @@ import java.awt.*;
 import java.util.Random;
 
 public class Obstacle {
-	public int x, y;
-	public int size;
-	public int speed;
-	public int sides;
-	public int screenWidth;
+	public enum Direction {
+        DOWN,
+        LEFT,
+        RIGHT
+    }
 
+	public int x, y;
+	public int width;
+	public int height;
+    public int speed;
+	public int screenWidth;
+	public int screenHeight;
+
+	private boolean hit = false;
+
+	private Direction direction;
+
+	private Rectangle bounds = new Rectangle();
 	private static final Random rand = new Random();
 
-	public Obstacle(int screenWidth) {
+	public Obstacle(int screenWidth, int screenHeight, Direction direction) {
 		this.screenWidth = screenWidth;
+		this.screenHeight = screenHeight;
+		this.direction = direction;
 
-		size = 20 + rand.nextInt(30);
-		x = rand.nextInt(this.screenWidth);
-		y = -size;
-		speed = 2 + rand.nextInt(4);
-		sides = 3 + rand.nextInt(5);
+		width = 20 + rand.nextInt(10);
+		height = 60 + rand.nextInt(40);
+		speed = 8 + rand.nextInt(3);
 
-	}	
-	
-	public void update() {
-		y += speed;
+		switch (direction) {
+			case DOWN -> {
+				x = rand.nextInt(screenWidth - width);
+				y = -height;
+			}
+			case LEFT -> {
+				x = screenWidth + width;
+				y = rand.nextInt(screenHeight - height);
+			}
+			case RIGHT -> {
+				x = -width;
+				y = rand.nextInt(screenHeight - height);
+			}
+		}
 	}
 
-	public void draw(Graphics2D g2) {
-		g2.setColor(Color.RED);
-		Polygon p = new Polygon();
+	public void markHit() {
+		hit = true;
+	}
 
-		for (int i = 0; i < sides; i++) {
-			double angle = 2 * Math.PI * i / sides;
-			int px = (int) (x + size * Math.cos(angle));
-			int py = (int) (y + size * Math.sin(angle));
-			p.addPoint(px, py);
+	public boolean wasHit() {
+		return hit;
+	}
+
+	
+	public void update() {
+		switch (direction) {
+			case DOWN -> y += speed;
+			case LEFT -> x -= speed;
+			case RIGHT -> x += speed;
 		}
+	}
 
-		g2.fillPolygon(p);
-	} 
+	public void draw(Graphics2D g2) { 
+        g2.setColor(Color.RED);
+        g2.fillRect(x, y, width, height);
+    }
+
+	public Rectangle getBounds() {
+		bounds.setBounds(x, y, width, height);
+
+		return bounds;
+	}
 
 	public boolean collides(Player player) {
-		return player.getBounds().intersects(new Rectangle(x - size, y-size, size*2, size*2));
+		return player.getBounds().intersects(getBounds());
+	}
+
+	public boolean isOffScreen() {
+		return x < -width || x > screenWidth ||
+			   y < -height || y > screenHeight;
 	}
 }
