@@ -5,6 +5,7 @@ import javax.swing.*;
 import entity.Obstacle;
 import entity.Player;
 import input.InputHandler;
+import background.Star;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public class GamePanel extends JPanel implements Runnable {
 
 	private Player player;
 	private ArrayList<Obstacle> obstacles;
+	private ArrayList<Star> stars = new ArrayList<>();
 
 	private InputHandler input;
 
@@ -42,6 +44,7 @@ public class GamePanel extends JPanel implements Runnable {
 		
 		player = new Player(380, 500, WIDTH, HEIGHT);
 		obstacles = new ArrayList<>();
+		for (int i = 0; i < 100; i++) stars.add(new Star(WIDTH, HEIGHT));
 	}
 
 	public void startGame() {
@@ -103,6 +106,8 @@ public class GamePanel extends JPanel implements Runnable {
 			}
 		}
 
+		for (Star s : stars) s.update();
+
 		if (player.isDead() && gameState != GameState.GAME_OVER) {
 			gameState = GameState.GAME_OVER;
 
@@ -163,7 +168,9 @@ public class GamePanel extends JPanel implements Runnable {
 
 		player.draw(g2, username);
 		for (Obstacle o : obstacles) {
-			g2.setColor(Color.RED);
+			// int shade = 100 + (int)(Math.random() * 81); 
+			// g2.setColor(new Color(shade, shade, shade));
+			g2.setColor(Color.GRAY);
 			g2.fillRect(o.x, o.y, o.width, o.height);
 			g2.setColor(Color.WHITE);
 			g2.drawRect(o.x, o.y, o.width, o.height);
@@ -180,6 +187,8 @@ public class GamePanel extends JPanel implements Runnable {
 			10,
 			50
 		);
+
+		for (Star s : stars) s.draw(g2);
 
 		if (damageFlashTimer > 0) {
 			int alpha = damageFlashTimer * 8;

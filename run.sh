@@ -27,7 +27,7 @@ clear
 
 [ -d bin ] && rm -f bin/*.class
 
-javac -d bin src/main/java/game/*.java src/main/java/input/*.java src/main/java/entity/*.java &
+javac -d bin src/main/java/game/*.java src/main/java/input/*.java src/main/java/entity/*.java src/main/java/background/*.java &
 pid=$!
 spinner $pid "Compiling Java Files..."
 
