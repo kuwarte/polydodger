@@ -1,4 +1,11 @@
+package game;
+
 import javax.swing.*;
+
+import entity.Obstacle;
+import entity.Player;
+import input.InputHandler;
+
 import java.awt.*;
 import java.util.ArrayList;
 
@@ -10,16 +17,21 @@ public class GamePanel extends JPanel implements Runnable {
 	private Thread gameThread;
 	private boolean running = false;
 
-	// private ArrayList<Obstacle> obstacles;
+	private Player player;
+	private ArrayList<Obstacle> obstacles;
+
+	private InputHandler input;
 
 	public GamePanel() {
 		setPreferredSize(new Dimension(WIDTH, HEIGHT));
 		setBackground(Color.BLACK);
 		setFocusable(true);
 		
-		// TODO input
+		input = new InputHandler();
+		addKeyListener(input);
 		
-		// TODO player
+		player = new Player(380, 500, WIDTH, HEIGHT);
+		obstacles = new ArrayList<>();
 	}
 
 	public void startGame() {
@@ -51,23 +63,36 @@ public class GamePanel extends JPanel implements Runnable {
 	}	
 
 	private void update() {
-		
+		player.update(input);
+
+		if (Math.random() < .02) {
+			obstacles.add(new Obstacle(WIDTH));
+		}
+
+		for (Obstacle o: obstacles) {
+			o.update();
+			if (o.collides(player)) {
+				running = false;
+			}
+		}
+
+		obstacles.removeIf(o -> o.y > HEIGHT + 50);
 	}
 
-	// @Override
-	// protected void paintComponent(Graphic g) {
-	// 	super.paintComponent(g);
-	// 	Graphics2D g2 = (Graphics2D) g;
+	@Override
+	protected void paintComponent(Graphics g) {
+		super.paintComponent(g);
+		Graphics2D g2 = (Graphics2D) g;
 
-	// 	player.draw(g2);
-	// 	for (Obstacle o: obstacles) {
-	// 		o.draw(g2);
-	// 	}
+		player.draw(g2);
+		for (Obstacle o: obstacles) {
+			o.draw(g2);
+		}
 
-	// 	if (!running) {
-	// 		g2.setColor(Color.WHITE);
-	// 		g2.drawString("GAME OVER", WIDTH/2 - 40, HEIGHT/2);
-	// 	}
-	// }
+		if (!running) {
+			g2.setColor(Color.WHITE);
+			g2.drawString("GAME OVER", WIDTH/2 - 40, HEIGHT/2);
+		}
+	}
 }
 

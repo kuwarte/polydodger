@@ -8,12 +8,15 @@ public class Obstacle {
 	public int size;
 	public int speed;
 	public int sides;
+	public int screenWidth;
 
 	private static final Random rand = new Random();
 
-	public Obstacle() {
+	public Obstacle(int screenWidth) {
+		this.screenWidth = screenWidth;
+
 		size = 20 + rand.nextInt(30);
-		x = rand.nextInt(GamePanel.WIDTH);
+		x = rand.nextInt(this.screenWidth);
 		y = -size;
 		speed = 2 + rand.nextInt(4);
 		sides = 3 + rand.nextInt(5);
