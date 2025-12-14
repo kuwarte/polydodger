@@ -17,6 +17,8 @@ public class GamePanel extends JPanel implements Runnable {
 	}
 
 	private GameState gameState = GameState.RUNNING;
+	private int damageFlashTimer = 0;
+	private static final int DAMAGE_FLASH_DURATION = 10;
 
 	public static final int WIDTH = 800;
 	public static final int HEIGHT = 800;
@@ -90,6 +92,7 @@ public class GamePanel extends JPanel implements Runnable {
 			if (!o.wasHit() && o.collides(player)) {
 				player.takeDamage(12);
 				o.markHit();
+				damageFlashTimer = DAMAGE_FLASH_DURATION;
 			}
 		}
 
@@ -110,7 +113,10 @@ public class GamePanel extends JPanel implements Runnable {
 
 			return false;
 		});
-	
+		
+		if (damageFlashTimer > 0) {
+			damageFlashTimer--;
+		}
 	}
 
 	private void resetGame() {
@@ -162,6 +168,11 @@ public class GamePanel extends JPanel implements Runnable {
 			10,
 			50
 		);
+
+		if (damageFlashTimer > 0) {
+			g2.setColor(new Color(255, 0, 0, 80)); 
+			g2.fillRect(0, 0, WIDTH, HEIGHT);
+		}
 	}
 }
 
