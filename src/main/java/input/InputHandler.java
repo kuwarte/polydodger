@@ -6,6 +6,13 @@ import java.awt.event.KeyEvent;
 public class InputHandler extends KeyAdapter {
 	public boolean up, down, left, right;
 
+	public void reset() {
+		up = false;
+		down = false;
+		left = false;
+		right = false;
+	}
+
 	@Override
 	public void keyPressed(KeyEvent e) {
 		switch (e.getKeyCode()) {

@@ -30,6 +30,8 @@ public class GamePanel extends JPanel implements Runnable {
 
 	private InputHandler input;
 
+	private String username;
+
 	public GamePanel() {
 		setPreferredSize(new Dimension(WIDTH, HEIGHT));
 		setBackground(Color.BLACK);
@@ -43,6 +45,11 @@ public class GamePanel extends JPanel implements Runnable {
 	}
 
 	public void startGame() {
+		username = JOptionPane.showInputDialog(this, "Enter your username:", "Player Name", JOptionPane.PLAIN_MESSAGE);
+
+		if (username == null || username.trim().isEmpty()) { 
+			username = "Player"; 
+		}
 		gameThread = new Thread(this);
 		gameThread.start();
 	}
@@ -96,9 +103,13 @@ public class GamePanel extends JPanel implements Runnable {
 			}
 		}
 
-		if (player.isDead()) {
+		if (player.isDead() && gameState != GameState.GAME_OVER) {
 			gameState = GameState.GAME_OVER;
-			SwingUtilities.invokeLater(this::handleGameOver);
+
+			new javax.swing.Timer(200, e -> {
+				handleGameOver();
+				((javax.swing.Timer)e.getSource()).stop();
+				}).start();
 		}
 
 		obstacles.removeIf(o -> {
@@ -122,6 +133,7 @@ public class GamePanel extends JPanel implements Runnable {
 	private void resetGame() {
 		player = new Player(380, 500, WIDTH, HEIGHT);
 		obstacles.clear();
+		input.reset();
 		gameState = GameState.RUNNING;
 	}
 
@@ -149,7 +161,7 @@ public class GamePanel extends JPanel implements Runnable {
 		super.paintComponent(g);
 		Graphics2D g2 = (Graphics2D) g;
 
-		player.draw(g2);
+		player.draw(g2, username);
 		for (Obstacle o : obstacles) {
 			g2.setColor(Color.RED);
 			g2.fillRect(o.x, o.y, o.width, o.height);
@@ -162,7 +174,7 @@ public class GamePanel extends JPanel implements Runnable {
 
 		g2.setColor(Color.WHITE);
 	
-		g2.setFont(new Font("Arial", Font.BOLD, 18));
+		g2.setFont(new Font("Arial", Font.BOLD, 20));
 		g2.drawString(
 			"Health: " + player.getHealth() + " / " + player.getMaxHealth(),
 			10,
@@ -170,7 +182,8 @@ public class GamePanel extends JPanel implements Runnable {
 		);
 
 		if (damageFlashTimer > 0) {
-			g2.setColor(new Color(255, 0, 0, 80)); 
+			int alpha = damageFlashTimer * 8;
+			g2.setColor(new Color(255, 0, 0, Math.min(alpha, 120)));
 			g2.fillRect(0, 0, WIDTH, HEIGHT);
 		}
 	}
